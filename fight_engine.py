@@ -121,7 +121,7 @@ def load_player_metrics(file_path):
     return player_metrics
 
 
-def simulate_fight(player_metrics, config=None, capture_logs=False, rng=None):
+def simulate_fight(player_metrics, config=None, capture_logs=True, rng=None):
     """Simulate one fight and return its outcome and final combat metrics.
 
     ``player_metrics`` maps each unique player name to ``ATK``, ``DEF``, ``PWR``,

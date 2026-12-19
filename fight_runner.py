@@ -1,7 +1,8 @@
 """File-backed single-fight runner for the portable fight engine.
 
-Runs one fight from ``fight_input.json`` and prints/overwrites a concise
-``fight_summary.json`` report. Batch helpers are in ``fight_batch.py``.
+Runs one fight from ``fight_input.json``, prints/overwrites a concise
+``fight_summary.json`` report, and optionally writes ``fight_log.txt``.
+Batch helpers are in ``fight_batch.py``.
 """
 
 import json
@@ -18,6 +19,10 @@ from fight_settings import FIGHT_CONFIG
 FIGHT_INPUT_FILE = Path(__file__).with_name("fight_input.json")
 # CONFIGURE HERE: choose where the latest concise fight result is overwritten.
 FIGHT_SUMMARY_FILE = Path(__file__).with_name("fight_summary.json")
+# CONFIGURE HERE: choose whether verbose combat events are captured and saved.
+CAPTURE_LOGS = True
+# CONFIGURE HERE: choose where the latest verbose combat log is overwritten.
+FIGHT_LOG_FILE = Path(__file__).with_name("fight_log.txt")
 
 
 def main():
@@ -25,7 +30,7 @@ def main():
     result = simulate_fight(
         player_metrics,
         config=FIGHT_CONFIG,
-        capture_logs=False,
+        capture_logs=CAPTURE_LOGS,
     )
     summary = summarize_fight(result)
 
@@ -33,6 +38,12 @@ def main():
     with FIGHT_SUMMARY_FILE.open("w", encoding="utf-8") as file:
         json.dump(summary, file, indent=4)
         file.write("\n")
+
+    # LOGGING-SPECIFIC: persist verbose events only when capture is enabled.
+    if CAPTURE_LOGS:
+        with FIGHT_LOG_FILE.open("w", encoding="utf-8") as file:
+            for entity_name, event in result["combat_log"]:
+                file.write(f"[{entity_name}] {event}\n")
 
     # OUTPUT-SPECIFIC: print the same four-field JSON object to the terminal.
     print(json.dumps(summary, indent=4))

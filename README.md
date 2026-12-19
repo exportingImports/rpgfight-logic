@@ -17,6 +17,9 @@ python fight_runner.py
 
 The runner reads the sample roster in `fight_input.json`, runs one fight,
 prints a concise JSON result, and overwrites `fight_summary.json`.
+Verbose combat events are enabled by default and written to `fight_log.txt`.
+Set `CAPTURE_LOGS` in `fight_runner.py` to `False` to skip capturing and writing
+the verbose log; the concise summary is still produced.
 
 Run the batch comparison separately:
 
@@ -61,6 +64,7 @@ to `fight_engine.simulate_fight(...)`.
 - `test_fight_engine.py`: focused combat and input-validation tests.
 - `fight_input.json`: shareable sample player input.
 - `fight_summary.json`: generated single-fight output; overwritten each run.
+- `fight_log.txt`: generated verbose combat log when `CAPTURE_LOGS` is enabled.
 - `LICENSE`: MIT License.
 
 `player_metrics.json` and `entity_metrics.json` are generated or legacy data,

@@ -21,3 +21,4 @@ dist/
 entity_metrics.json
 player_metrics.json
 fight_summary.json
+fight_log.txt

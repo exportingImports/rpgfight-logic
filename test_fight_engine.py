@@ -1,10 +1,16 @@
 """Focused tests for boss second-attack target selection."""
 
 import copy
+import contextlib
+import io
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fight_engine import FightConfig, load_player_metrics, simulate_fight
+import fight_runner
 
 
 class ScriptedRandom:
@@ -158,6 +164,59 @@ class SecondAttackTargetTests(unittest.TestCase):
             for metrics in player_metrics.values()
         )
         self.assertTrue(has_required_fields)
+
+    def test_runner_writes_verbose_log_only_when_enabled(self):
+        input_path = Path(__file__).with_name("fight_input.json")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            summary_path = Path(temp_dir) / "summary.json"
+            log_path = Path(temp_dir) / "fight_log.txt"
+            log_path.write_text("stale log\n", encoding="utf-8")
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(
+                    patch.object(fight_runner, "FIGHT_INPUT_FILE", input_path)
+                )
+                stack.enter_context(
+                    patch.object(fight_runner, "FIGHT_SUMMARY_FILE", summary_path)
+                )
+                stack.enter_context(
+                    patch.object(fight_runner, "FIGHT_LOG_FILE", log_path)
+                )
+                stack.enter_context(patch.object(fight_runner, "CAPTURE_LOGS", True))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                fight_runner.main()
+
+            self.assertTrue(summary_path.is_file())
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                set(summary),
+                {
+                    "defeated_players",
+                    "remaining_players",
+                    "boss_starting_pwr",
+                    "boss_ending_pwr",
+                },
+            )
+            self.assertTrue(log_path.is_file())
+            combat_log = log_path.read_text(encoding="utf-8")
+            self.assertNotIn("stale log", combat_log)
+            self.assertIn("Turn ", combat_log)
+
+            log_path.unlink()
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(
+                    patch.object(fight_runner, "FIGHT_INPUT_FILE", input_path)
+                )
+                stack.enter_context(
+                    patch.object(fight_runner, "FIGHT_SUMMARY_FILE", summary_path)
+                )
+                stack.enter_context(
+                    patch.object(fight_runner, "FIGHT_LOG_FILE", log_path)
+                )
+                stack.enter_context(patch.object(fight_runner, "CAPTURE_LOGS", False))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                fight_runner.main()
+
+            self.assertFalse(log_path.exists())
 
 
 if __name__ == "__main__":
