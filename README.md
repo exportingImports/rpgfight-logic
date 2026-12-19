@@ -12,7 +12,7 @@ It uses only the Python standard library.
 From the project directory:
 
 ```text
-python rpgfightMath.py
+python fight_runner.py
 ```
 
 The runner reads the sample roster in `fight_input.json`, runs one fight,
@@ -54,7 +54,7 @@ to `fight_engine.simulate_fight(...)`.
   result summarizer.
 - `fight_settings.py`: shared default combat configuration for demo runners.
 - `fight_batch.py`: random-data demo runs and batch aggregation helpers.
-- `rpgfightMath.py`: file-backed single-fight demo runner.
+- `fight_runner.py`: file-backed single-fight demo runner.
 - `rpgfightTestHarness.py`: batch comparison/reporting script.
 - `player_stat_generator.py`: batch-demo random stats and upstream potion
   assignment; its generated LUCK value is static.
