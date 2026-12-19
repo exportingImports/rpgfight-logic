@@ -1,8 +1,9 @@
-"""Generate random player metrics for the standalone demo.
+"""Generate random player metrics for the batch demo.
 
-Writes a sample roster to ``player_metrics.json``; integrated projects should
-provide their existing roster directly to :func:`fight_engine.simulate_fight`.
-Generated potion counts are assigned upstream, and demo LUCK remains static.
+Writes a sample roster to ``player_metrics.json`` for batch simulations;
+integrated projects should provide their existing roster directly to
+:func:`fight_engine.simulate_fight`. Generated potion counts are assigned
+upstream, and demo LUCK remains static.
 """
 
 import json

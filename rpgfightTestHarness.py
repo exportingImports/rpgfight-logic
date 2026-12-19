@@ -4,7 +4,8 @@ Collects win rates and combat statistics, then prints a comparison table.
 """
 
 import player_stat_generator
-import rpgfightMath as simulator
+import fight_batch
+from fight_settings import FIGHT_CONFIG
 
 # CONFIGURE HERE: select the roster sizes included in this comparison.
 PLAYER_COUNTS_TO_TEST = range(1, 7)
@@ -33,9 +34,9 @@ def format_full_roster_second_attack_chance(player_count):
         return "100% (guaranteed)"
 
     base_chance = (
-        simulator.FIGHT_CONFIG.boss_second_attack_chance
+        FIGHT_CONFIG.boss_second_attack_chance
         * player_count
-        / simulator.FIGHT_CONFIG.player_count
+        / FIGHT_CONFIG.player_count
     )
     return f"{max(0.0, min(1.0, base_chance)):.1%}"
 
@@ -74,7 +75,7 @@ def print_comparison_table(summaries):
         ["Runs per player count"]
         + [f"{RUNS_PER_PLAYER_COUNT:,}" for _ in summaries],
         ["Reference player count setting"]
-        + [str(simulator.FIGHT_CONFIG.player_count) for _ in summaries],
+        + [str(FIGHT_CONFIG.player_count) for _ in summaries],
         ["Player stat range"]
         + [
             f"{player_stat_generator.PLAYER_STAT_RANGE.start}-"
@@ -84,32 +85,32 @@ def print_comparison_table(summaries):
         ["Player PWR multiplier"]
         + [f"{player_stat_generator.PLAYER_PWR_MULTIPLIER:g}x" for _ in summaries],
         ["ATK damage bonus multiplier"]
-        + [f"{simulator.FIGHT_CONFIG.atk_multiplier:g}" for _ in summaries],
+        + [f"{FIGHT_CONFIG.atk_multiplier:g}" for _ in summaries],
         ["Critical hit chance"]
-        + [f"{simulator.FIGHT_CONFIG.critical_hit_chance:.1%}" for _ in summaries],
+        + [f"{FIGHT_CONFIG.critical_hit_chance:.1%}" for _ in summaries],
         ["Critical damage multiplier"]
         + [
-            f"{simulator.FIGHT_CONFIG.critical_damage_multiplier:g}x"
+            f"{FIGHT_CONFIG.critical_damage_multiplier:g}x"
             for _ in summaries
         ],
         ["Boss health scaling exponent"]
         + [
-            f"{simulator.FIGHT_CONFIG.boss_health_scaling_exponent:g}"
+            f"{FIGHT_CONFIG.boss_health_scaling_exponent:g}"
             for _ in summaries
         ],
         ["Boss initiative attack multiplier"]
         + [
-            f"{simulator.FIGHT_CONFIG.boss_initiative_attack_multiplier:g}"
+            f"{FIGHT_CONFIG.boss_initiative_attack_multiplier:g}"
             for _ in summaries
         ],
         ["Boss retaliation multiplier"]
         + [
-            f"{simulator.FIGHT_CONFIG.boss_retaliation_multiplier:g}"
+            f"{FIGHT_CONFIG.boss_retaliation_multiplier:g}"
             for _ in summaries
         ],
         ["Configured boss second-attack chance"]
         + [
-            f"{simulator.FIGHT_CONFIG.boss_second_attack_chance:.1%}"
+            f"{FIGHT_CONFIG.boss_second_attack_chance:.1%}"
             for _ in summaries
         ],
         ["Effective second-attack chance at full roster"]
@@ -133,12 +134,12 @@ def print_comparison_table(summaries):
         ["Allowed LUCK values"]
         + ["0%-50% in 0.5% increments" for _ in summaries],
         ["Boss potion chance"]
-        + [f"{simulator.FIGHT_CONFIG.boss_potion_chance:.1%}" for _ in summaries],
+        + [f"{FIGHT_CONFIG.boss_potion_chance:.1%}" for _ in summaries],
         ["Potion healing fraction"]
-        + [f"{simulator.FIGHT_CONFIG.potion_heal_fraction:.1%}" for _ in summaries],
+        + [f"{FIGHT_CONFIG.potion_heal_fraction:.1%}" for _ in summaries],
         ["Potions can revive players"]
         + [
-            "Yes" if simulator.FIGHT_CONFIG.potions_can_revive_players else "No"
+            "Yes" if FIGHT_CONFIG.potions_can_revive_players else "No"
             for _ in summaries
         ],
     ]
@@ -179,7 +180,7 @@ def main():
             flush=True,
         )
         summaries.append(
-            simulator.run_batch(player_count, RUNS_PER_PLAYER_COUNT)
+            fight_batch.run_batch(player_count, RUNS_PER_PLAYER_COUNT)
         )
     print_comparison_table(summaries)
 

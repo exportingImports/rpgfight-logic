@@ -25,7 +25,8 @@ python rpgfightTestHarness.py
 ```
 
 The roster counts and runs per roster are configured at the top of
-`rpgfightTestHarness.py`. Batch runs create demo input in `player_metrics.json`.
+`rpgfightTestHarness.py`. Batch runs use the demo generator and create input in
+`player_metrics.json`.
 
 Run the focused tests with:
 
@@ -51,9 +52,11 @@ to `fight_engine.simulate_fight(...)`.
 
 - `fight_engine.py`: reusable fight rules, settings, JSON input loader, and
   result summarizer.
-- `rpgfightMath.py`: single-fight demo runner and batch helper functions.
+- `fight_settings.py`: shared default combat configuration for demo runners.
+- `fight_batch.py`: random-data demo runs and batch aggregation helpers.
+- `rpgfightMath.py`: file-backed single-fight demo runner.
 - `rpgfightTestHarness.py`: batch comparison/reporting script.
-- `player_stat_generator.py`: demo-only random stats and upstream potion
+- `player_stat_generator.py`: batch-demo random stats and upstream potion
   assignment; its generated LUCK value is static.
 - `test_fight_engine.py`: focused combat and input-validation tests.
 - `fight_input.json`: shareable sample player input.
