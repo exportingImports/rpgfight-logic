@@ -1,0 +1,44 @@
+{
+  "Demo Warrior": {
+    "ATK": 510,
+    "DEF": 470,
+    "PWR": 3200,
+    "potions": 2,
+    "LUCK": 14.5
+  },
+  "Demo Mage": {
+    "ATK": 425,
+    "DEF": 520,
+    "PWR": 2875,
+    "potions": 1,
+    "LUCK": 0
+  },
+  "Demo Ranger": {
+    "ATK": 690,
+    "DEF": 390,
+    "PWR": 3500,
+    "potions": 1,
+    "LUCK": 50
+  },
+  "Demo Cleric": {
+    "ATK": 370,
+    "DEF": 610,
+    "PWR": 3100,
+    "potions": 3,
+    "LUCK": 23.5
+  },
+  "Demo Paladin": {
+    "ATK": 580,
+    "DEF": 485,
+    "PWR": 3400,
+    "potions": 0,
+    "LUCK": 7
+  },
+  "Demo Rogue": {
+    "ATK": 455,
+    "DEF": 555,
+    "PWR": 3250,
+    "potions": 1,
+    "LUCK": 42
+  }
+}
