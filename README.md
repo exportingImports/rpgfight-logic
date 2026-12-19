@@ -18,6 +18,7 @@ python fight_runner.py
 The runner reads the sample roster in `fight_input.json`, runs one fight,
 prints a concise JSON result, and overwrites `fight_summary.json`.
 Verbose combat events are enabled by default and written to `fight_log.txt`.
+The log groups events under turn headings and wraps long lines for readability.
 Set `CAPTURE_LOGS` in `fight_runner.py` to `False` to skip capturing and writing
 the verbose log; the concise summary is still produced.
 

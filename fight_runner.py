@@ -6,6 +6,7 @@ Batch helpers are in ``fight_batch.py``.
 """
 
 import json
+import textwrap
 from pathlib import Path
 
 from fight_engine import (
@@ -25,6 +26,37 @@ CAPTURE_LOGS = True
 FIGHT_LOG_FILE = Path(__file__).with_name("fight_log.txt")
 
 
+def _format_combat_log(combat_log):
+    """Group combat events by turn and wrap long lines for readable output."""
+    lines = ["COMBAT LOG", "==========", ""]
+    current_turn = None
+
+    for entity_name, event in combat_log:
+        turn_label, separator, description = event.partition(": ")
+        if separator and turn_label.startswith("Turn "):
+            turn_heading = turn_label
+        else:
+            turn_heading = "Other events"
+            description = event
+
+        if turn_heading != current_turn:
+            lines.extend((turn_heading, "-" * len(turn_heading), ""))
+            current_turn = turn_heading
+
+        lines.extend(
+            textwrap.wrap(
+                f"[{entity_name}] {description}",
+                width=100,
+                subsequent_indent="    ",
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+        )
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def main():
     player_metrics = load_player_metrics(FIGHT_INPUT_FILE)
     result = simulate_fight(
@@ -42,8 +74,7 @@ def main():
     # LOGGING-SPECIFIC: persist verbose events only when capture is enabled.
     if CAPTURE_LOGS:
         with FIGHT_LOG_FILE.open("w", encoding="utf-8") as file:
-            for entity_name, event in result["combat_log"]:
-                file.write(f"[{entity_name}] {event}\n")
+            file.write(_format_combat_log(result["combat_log"]))
 
     # OUTPUT-SPECIFIC: print the same four-field JSON object to the terminal.
     print(json.dumps(summary, indent=4))

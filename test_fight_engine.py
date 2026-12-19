@@ -68,6 +68,25 @@ def get_attack_event(result, attack_name):
 
 
 class SecondAttackTargetTests(unittest.TestCase):
+    def test_combat_log_is_grouped_by_turn_and_wrapped(self):
+        long_detail = "A detailed combat event " * 12
+        formatted_log = fight_runner._format_combat_log(
+            [
+                ("BOSS", f"Turn 1: {long_detail}"),
+                ("Aster", "Turn 1: Aster attacked."),
+                ("BOSS", "Turn 2: BOSS retaliated."),
+            ]
+        )
+
+        self.assertTrue(formatted_log.startswith("COMBAT LOG\n"))
+        self.assertIn("Turn 1\n------", formatted_log)
+        self.assertIn("Turn 2\n------", formatted_log)
+        self.assertIn("[BOSS] A detailed combat event", formatted_log)
+        self.assertIn("[Aster] Aster attacked.", formatted_log)
+        self.assertTrue(
+            all(len(line) <= 100 for line in formatted_log.splitlines())
+        )
+
     def test_second_attack_targets_highest_current_pwr_after_first_attack(self):
         roster = {
             "Aster": make_player(10000),
@@ -199,7 +218,8 @@ class SecondAttackTargetTests(unittest.TestCase):
             self.assertTrue(log_path.is_file())
             combat_log = log_path.read_text(encoding="utf-8")
             self.assertNotIn("stale log", combat_log)
-            self.assertIn("Turn ", combat_log)
+            self.assertIn("COMBAT LOG", combat_log)
+            self.assertRegex(combat_log, r"(?m)^Turn 1$")
 
             log_path.unlink()
             with contextlib.ExitStack() as stack:
