@@ -1,0 +1,23 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local environment variables and credentials
+.env
+.env.*
+
+# Build and test artifacts
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Generated or legacy fight data (keep fight_input.json as the sample fixture)
+entity_metrics.json
+player_metrics.json
+fight_summary.json

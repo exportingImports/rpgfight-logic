@@ -1,0 +1,160 @@
+"""Focused tests for boss second-attack target selection."""
+
+import copy
+import unittest
+from pathlib import Path
+
+from fight_engine import FightConfig, load_player_metrics, simulate_fight
+
+
+class ScriptedRandom:
+    def __init__(self, first_target_index, tied_target_index=1):
+        self._initiative_rolls = iter((20, 10, 9, 8))
+        self._first_target_index = first_target_index
+        self._tied_target_index = tied_target_index
+        self._first_target_selected = False
+
+    def random(self):
+        return 0
+
+    def randint(self, start, stop):
+        if (start, stop) == (1, 20):
+            return next(self._initiative_rolls)
+        if (start, stop) == (1, 3) and not self._first_target_selected:
+            self._first_target_selected = True
+            return self._first_target_index
+        if stop > 20:
+            return stop
+        return min(self._tied_target_index, stop)
+
+    def uniform(self, start, stop):
+        return stop
+
+
+def build_config(boss_initiative_attack_multiplier):
+    return FightConfig(
+        player_count=3,
+        critical_hit_chance=0,
+        boss_health_scaling_exponent=0.01,
+        boss_initiative_attack_multiplier=boss_initiative_attack_multiplier,
+        boss_retaliation_multiplier=0,
+        boss_second_attack_chance=1,
+        boss_potion_chance=0,
+    )
+
+
+def make_player(pwr, potions=0, luck=0):
+    return {
+        "ATK": 10000,
+        "DEF": 10000,
+        "PWR": pwr,
+        "potions": potions,
+        "LUCK": luck,
+    }
+
+
+def get_attack_event(result, attack_name):
+    return next(
+        event
+        for _, event in result["combat_log"]
+        if f"{attack_name} dealt" in event
+    )
+
+
+class SecondAttackTargetTests(unittest.TestCase):
+    def test_second_attack_targets_highest_current_pwr_after_first_attack(self):
+        roster = {
+            "Aster": make_player(10000),
+            "Bryn": make_player(8000),
+            "Cato": make_player(6000),
+        }
+
+        result = simulate_fight(
+            roster,
+            config=build_config(boss_initiative_attack_multiplier=0.6),
+            capture_logs=True,
+            rng=ScriptedRandom(first_target_index=1),
+        )
+
+        first_attack = get_attack_event(result, "first attack")
+        second_attack = get_attack_event(result, "second attack")
+        self.assertIn("to Aster", first_attack)
+        self.assertIn("10000.00 -> 7000.00", first_attack)
+        self.assertIn("to Bryn", second_attack)
+
+    def test_second_attack_randomly_breaks_highest_pwr_ties(self):
+        roster = {
+            "Aster": make_player(10000),
+            "Bryn": make_player(10000),
+            "Cato": make_player(6000),
+        }
+
+        result = simulate_fight(
+            roster,
+            config=build_config(boss_initiative_attack_multiplier=0),
+            capture_logs=True,
+            rng=ScriptedRandom(first_target_index=3, tied_target_index=2),
+        )
+
+        second_attack = get_attack_event(result, "second attack")
+        self.assertIn("to Bryn", second_attack)
+
+    def test_upstream_potions_and_static_luck_are_preserved(self):
+        roster = {
+            "Aster": make_player(10000, potions=4, luck=14.5),
+            "Bryn": make_player(8000, potions=0, luck=50),
+            "Cato": make_player(6000, potions=2, luck=0),
+        }
+        original_roster = copy.deepcopy(roster)
+
+        result = simulate_fight(
+            roster,
+            config=build_config(boss_initiative_attack_multiplier=0),
+            rng=ScriptedRandom(first_target_index=3),
+        )
+
+        for player_name, metrics in roster.items():
+            self.assertEqual(
+                result["initial_player_metrics"][player_name]["potions"],
+                metrics["potions"],
+            )
+            self.assertEqual(
+                result["entity_metrics"][player_name]["potions"],
+                metrics["potions"],
+            )
+            self.assertEqual(
+                result["entity_metrics"][player_name]["LUCK"],
+                metrics["LUCK"],
+            )
+        self.assertEqual(roster, original_roster)
+
+    def test_luck_rejects_values_outside_half_point_steps(self):
+        for luck in (-0.5, 12.3, 50.5):
+            with self.subTest(luck=luck):
+                roster = {"Aster": make_player(100, luck=luck)}
+                with self.assertRaisesRegex(ValueError, "LUCK"):
+                    simulate_fight(roster)
+
+    def test_potions_must_be_provided_as_nonnegative_integers(self):
+        roster = {"Aster": make_player(100)}
+        del roster["Aster"]["potions"]
+        with self.assertRaisesRegex(ValueError, "potions"):
+            simulate_fight(roster)
+
+        for potion_count in (-1, 1.5):
+            with self.subTest(potion_count=potion_count):
+                roster = {"Aster": make_player(100, potions=potion_count)}
+                with self.assertRaisesRegex(ValueError, "potions"):
+                    simulate_fight(roster)
+
+    def test_fight_input_file_has_upstream_fields(self):
+        input_path = Path(__file__).with_name("fight_input.json")
+        player_metrics = load_player_metrics(input_path)
+
+        self.assertEqual(len(player_metrics), 6)
+        self.assertEqual(player_metrics["Nera Sol"]["potions"], 5)
+        self.assertEqual(player_metrics["Nera Sol"]["LUCK"], 14.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
